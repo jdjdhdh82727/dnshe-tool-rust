@@ -188,6 +188,7 @@ try {
     Write-Host ""
     Write-Host "  Binary:    $targetBin"
     Write-Host "  Verify:    dnshe-tool --version"
+    Write-Host "  Tip:       run 'dnshe-tool completion --install' for shell tab-completion"
     Write-Host ""
     $currentPath = ($env:Path -split ";")
     if ($currentPath -notcontains $Prefix) {
