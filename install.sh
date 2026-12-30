@@ -174,24 +174,14 @@ if [ ! -f "${EXTRACT_DIR}/${BIN}" ]; then
 fi
 chmod +x "${EXTRACT_DIR}/${BIN}"
 
-# ── 5. Termux fallback: build from source with cargo ────────────────────────
+# ── 5. Termux tip ───────────────────────────────────────────────────────────
 
 SOURCE_BIN="${EXTRACT_DIR}/${BIN}"
+TERMUX_TIP=0
 if [ "$IS_TERMUX" -eq 1 ]; then
   if ! "${SOURCE_BIN}" --version >/dev/null 2>&1; then
-    warn "The prebuilt binary cannot run on this Termux system."
-    if command -v cargo >/dev/null 2>&1; then
-      info "Building ${BIN} from source with cargo (this can take a few minutes)..."
-      CARGO_ROOT="${WORK_DIR}/cargo-root"
-      if cargo install --git "https://github.com/${REPO}.git" --tag "v${VERSION}" --root "$CARGO_ROOT" 2>&1 | tail -n 5; then
-        SOURCE_BIN="${CARGO_ROOT}/bin/${BIN}"
-        [ -f "$SOURCE_BIN" ] || error "cargo install finished but ${BIN} was not found."
-      else
-        error "cargo install failed. Install Rust with 'pkg install rust' and try again, or download a Termux package."
-      fi
-    else
-      error "The prebuilt binary cannot run on this Termux system, and cargo is not installed. Run 'pkg install rust' and re-run this script."
-    fi
+    TERMUX_TIP=1
+    warn "The prebuilt binary may not run on Termux because it needs glibc."
   fi
 fi
 
@@ -234,11 +224,21 @@ info "Binary installed to ${PREFIX}/${BIN}"
 # ── 7. Success ──────────────────────────────────────────────────────────────
 
 echo ""
-info "${BIN} (v${VERSION}) installed successfully!"
+if [ "$IS_TERMUX" -eq 1 ]; then
+  info "${BIN} (v${VERSION}) installed successfully! (Termux)"
+else
+  info "${BIN} (v${VERSION}) installed successfully!"
+fi
 echo ""
 echo "  Binary:    ${PREFIX}/${BIN}"
 echo "  Verify:    ${BIN} --version"
 echo ""
+if [ "$TERMUX_TIP" -eq 1 ] || [ "$IS_TERMUX" -eq 1 ]; then
+  echo "  Tip: if '${BIN} --version' fails in Termux, build it from source:"
+  echo "         pkg install rust"
+  echo "         cargo install --git https://github.com/${REPO}.git --tag v${VERSION}"
+  echo ""
+fi
 if ! printf '%s' ":${ORIG_PATH}:" | grep -qF ":${PREFIX}:"; then
   warn "${PREFIX} is not on your PATH — add it to use '${BIN}' directly."
   echo "             export PATH=\"${PREFIX}:\$PATH\""
