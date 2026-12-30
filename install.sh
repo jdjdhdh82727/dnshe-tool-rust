@@ -232,6 +232,7 @@ fi
 echo ""
 echo "  Binary:    ${PREFIX}/${BIN}"
 echo "  Verify:    ${BIN} --version"
+echo "  Tip:       run '${BIN} completion --install' for shell tab-completion"
 echo ""
 if [ "$TERMUX_TIP" -eq 1 ] || [ "$IS_TERMUX" -eq 1 ]; then
   echo "  Tip: if '${BIN} --version' fails in Termux, build it from source:"
